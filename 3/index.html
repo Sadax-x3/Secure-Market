@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Secure Market</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<style>
+:root {
+  --teal: #00e5c0;
+  --teal-dim: rgba(0,229,192,0.12);
+  --bg: #03040a;
+  --card: rgba(255,255,255,0.03);
+  --border: rgba(255,255,255,0.07);
+  --text: #e8eaf0;
+  --muted: #6b7280;
+  --red: #ff3b3b;
+  --red-dim: rgba(255,59,59,0.1);
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+/* DISCLAIMER MODAL */
+.disclaimer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0,0,0,0.97);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  backdrop-filter: blur(12px);
+}
+.disclaimer-box {
+  background: #080b14;
+  border: 1px solid rgba(255,59,59,0.35);
+  border-radius: 24px;
+  max-width: 640px;
+  width: 100%;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 80px rgba(255,59,59,0.12), 0 40px 80px rgba(0,0,0,0.8);
+  overflow: hidden;
+}
+.disclaimer-top {
+  padding: 2.2rem 2.4rem 1.4rem;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  flex-shrink: 0;
+}
+.disclaimer-top .d-icon {
+  width: 56px; height: 56px;
+  border-radius: 16px;
+  background: rgba(255,59,59,0.12);
+  border: 1px solid rgba(255,59,59,0.25);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem;
+  color: var(--red);
+  margin-bottom: 1.2rem;
+}
+.disclaimer-top h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.5px;
+  margin-bottom: 0.4rem;
+}
+.disclaimer-top p {
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+.disclaimer-scroll {
+  padding: 1.6rem 2.4rem;
+  overflow-y: auto;
+  flex: 1;
+}
+.disclaimer-scroll::-webkit-scrollbar { width: 4px; }
+.disclaimer-scroll::-webkit-scrollbar-track { background: transparent; }
+.disclaimer-scroll::-webkit-scrollbar-thumb { background: rgba(255,59,59,0.3); border-radius: 4px; }
+.d-point {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 1.1rem;
+  padding: 1rem 1.1rem;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: 12px;
+}
+.d-point-icon {
+  color: var(--red);
+  font-size: 0.85rem;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+.d-point h4 {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 0.2rem;
+}
+.d-point p { color: var(--muted); font-size: 0.82rem; line-height: 1.55; }
+.d-final {
+  background: rgba(255,59,59,0.07);
+  border: 1px solid rgba(255,59,59,0.2);
+  border-radius: 12px;
+  padding: 1rem 1.2rem;
+  margin-top: 0.5rem;
+  color: #ffaaaa;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  font-weight: 500;
+}
+.disclaimer-footer {
+  padding: 1.4rem 2.4rem 1.8rem;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  flex-shrink: 0;
+}
+.d-check-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  margin-bottom: 1.2rem;
+}
+.d-check-label input[type="checkbox"] {
+  width: 18px; height: 18px;
+  accent-color: var(--red);
+  margin-top: 1px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.d-check-label span {
+  font-size: 0.83rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.d-enter-btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: 100px;
+  border: none;
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.3s;
+  background: rgba(255,255,255,0.06);
+  color: rgba(255,255,255,0.25);
+  pointer-events: none;
+}
+.d-enter-btn.ready {
+  background: linear-gradient(135deg, var(--red), #ff6b3b);
+  color: #fff;
+  pointer-events: all;
+  box-shadow: 0 0 30px rgba(255,59,59,0.3);
+}
+.d-enter-btn.ready:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 44px rgba(255,59,59,0.45);
+}
+
+/* WARNING BANNER */
+.warn-banner {
+  position: relative;
+  z-index: 50;
+  background: rgba(255,59,59,0.08);
+  border-bottom: 1px solid rgba(255,59,59,0.2);
+  padding: 9px 28px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 0.8rem;
+  color: #ffaaaa;
+  margin-top: 66px;
+}
+.warn-banner strong { color: var(--red); }
+
+/* BLACK HOLE CANVAS */
+#bh-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+.layer { position: relative; z-index: 2; }
+
+/* HEADER */
+header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 1.1rem 0;
+  transition: background 0.4s, backdrop-filter 0.4s;
+}
+header.scrolled {
+  background: rgba(3,4,10,0.82);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--border);
+}
+nav {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1.55rem;
+  color: #fff;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: -0.5px;
+}
+.logo-icon {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 38%, #fff 0%, var(--teal) 40%, transparent 70%);
+  box-shadow: 0 0 18px rgba(0,229,192,0.5);
+  flex-shrink: 0;
+}
+.logo span { color: var(--teal); }
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 120px 20px 80px;
+  position: relative;
+  z-index: 2;
+}
+.hero-inner { max-width: 780px; }
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--teal);
+  background: var(--teal-dim);
+  border: 1px solid rgba(0,229,192,0.22);
+  padding: 6px 18px;
+  border-radius: 100px;
+  margin-bottom: 2rem;
+  opacity: 0;
+  animation: riseUp 0.9s 0.2s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+.badge::before {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--teal);
+  box-shadow: 0 0 8px var(--teal);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%,100% { opacity:1; transform:scale(1); }
+  50% { opacity:0.4; transform:scale(0.7); }
+}
+.hero h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2.8rem, 7vw, 5.2rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -2px;
+  color: #fff;
+  margin-bottom: 1.4rem;
+  opacity: 0;
+  animation: riseUp 1s 0.4s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+.hero h1 .hl {
+  background: linear-gradient(90deg, var(--teal), #7bf1ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero p {
+  font-size: 1.12rem;
+  color: var(--muted);
+  max-width: 520px;
+  margin: 0 auto 2.4rem;
+  line-height: 1.7;
+  opacity: 0;
+  animation: riseUp 1s 0.6s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+.hero-btns {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+  opacity: 0;
+  animation: riseUp 1s 0.8s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+.btn-primary {
+  background: var(--teal);
+  color: #03040a;
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 14px 32px;
+  border-radius: 100px;
+  text-decoration: none;
+  transition: box-shadow 0.3s, transform 0.25s;
+}
+.btn-primary:hover { box-shadow: 0 0 30px rgba(0,229,192,0.45); transform: translateY(-2px); }
+.btn-ghost {
+  background: transparent;
+  color: var(--text);
+  font-weight: 500;
+  font-size: 0.95rem;
+  padding: 14px 32px;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+  text-decoration: none;
+  transition: border-color 0.3s, transform 0.25s;
+}
+.btn-ghost:hover { border-color: rgba(255,255,255,0.25); transform: translateY(-2px); }
+
+/* REVEAL */
+.reveal {
+  opacity: 0;
+  transform: translateY(44px);
+  transition: opacity 0.85s cubic-bezier(0.16,1,0.3,1), transform 0.85s cubic-bezier(0.16,1,0.3,1);
+}
+.reveal.visible { opacity: 1; transform: none; }
+.reveal-d1 { transition-delay: 0.1s; }
+.reveal-d2 { transition-delay: 0.2s; }
+.reveal-d3 { transition-delay: 0.3s; }
+.reveal-d4 { transition-delay: 0.4s; }
+
+/* SECTION */
+.section { padding: 110px 0; }
+.container { max-width: 1200px; margin: 0 auto; padding: 0 28px; }
+.section-label {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--teal);
+  margin-bottom: 1rem;
+}
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2rem, 4.5vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -1.2px;
+  color: #fff;
+  margin-bottom: 0.6rem;
+}
+.section-sub {
+  color: var(--muted);
+  font-size: 1rem;
+  max-width: 480px;
+  line-height: 1.7;
+}
+
+/* FEATURES */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin-top: 3.5rem;
+}
+.feat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 2.2rem 2rem;
+  transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.feat-card::before {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 150px; height: 150px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,229,192,0.06), transparent 70%);
+  pointer-events: none;
+}
+.feat-card:hover {
+  border-color: rgba(0,229,192,0.3);
+  transform: translateY(-6px);
+  box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+}
+.feat-icon {
+  width: 48px; height: 48px;
+  border-radius: 14px;
+  background: var(--teal-dim);
+  border: 1px solid rgba(0,229,192,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.4rem;
+  font-size: 1.2rem;
+  color: var(--teal);
+}
+.feat-card h3 {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 0.6rem;
+}
+.feat-card p { color: var(--muted); font-size: 0.92rem; line-height: 1.65; }
+
+/* VIDEO TUTORIAL */
+.tutorial-section {
+  background: rgba(0,0,0,0.4);
+  padding: 110px 0;
+}
+.tutorial-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3.5rem;
+  align-items: center;
+  margin-top: 3.5rem;
+}
+@media (max-width: 800px) { .tutorial-grid { grid-template-columns: 1fr; } }
+.video-wrapper {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(0,229,192,0.2);
+  box-shadow: 0 0 60px rgba(0,229,192,0.07), 0 30px 60px rgba(0,0,0,0.6);
+  background: #000;
+}
+.video-wrapper::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--teal), transparent);
+  z-index: 2;
+}
+.video-wrapper video {
+  width: 100%;
+  display: block;
+  border-radius: 20px;
+}
+.steps-list { display: flex; flex-direction: column; gap: 1.1rem; }
+.step-item {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 1.1rem 1.3rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  transition: border-color 0.3s, transform 0.3s;
+}
+.step-item:hover {
+  border-color: rgba(0,229,192,0.25);
+  transform: translateX(5px);
+}
+.step-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--teal);
+  background: var(--teal-dim);
+  border: 1px solid rgba(0,229,192,0.2);
+  border-radius: 8px;
+  width: 30px; height: 30px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.step-text h4 {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 0.2rem;
+}
+.step-text p { color: var(--muted); font-size: 0.83rem; line-height: 1.55; }
+
+/* PRODUCTS */
+.products-section { background: rgba(0,0,0,0.3); }
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.8rem;
+  margin-top: 3.5rem;
+}
+.prod-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.3s, box-shadow 0.3s;
+  cursor: pointer;
+}
+.prod-card:hover {
+  border-color: rgba(0,229,192,0.25);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(0,229,192,0.1);
+}
+.prod-img { height: 200px; overflow: hidden; position: relative; }
+.prod-img img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.16,1,0.3,1);
+}
+.prod-card:hover .prod-img img { transform: scale(1.07); }
+.prod-body {
+  padding: 1.7rem;
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+}
+.prod-body h3 {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 0.4rem;
+}
+.prod-body p { color: var(--muted); font-size: 0.9rem; line-height: 1.6; flex-grow:1; margin-bottom:1.4rem; }
+.prod-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+}
+.prod-price {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--teal);
+}
+.prod-btn {
+  background: var(--teal);
+  color: #03040a;
+  font-weight: 700;
+  font-size: 0.88rem;
+  padding: 10px 22px;
+  border-radius: 100px;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: box-shadow 0.3s, transform 0.2s;
+}
+.prod-btn:hover { box-shadow: 0 0 22px rgba(0,229,192,0.4); transform: scale(1.04); }
+.cs-card {
+  border: 1px dashed rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.01);
+  border-radius: 22px;
+  min-height: 380px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2.5rem;
+  gap: 1rem;
+  transition: border-color 0.3s;
+}
+.cs-card:hover { border-color: rgba(0,229,192,0.2); }
+.cs-icon {
+  width: 60px; height: 60px;
+  border-radius: 50%;
+  background: var(--teal-dim);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem;
+  color: var(--teal);
+  animation: floatUpDown 3s ease-in-out infinite;
+  margin-bottom: 0.5rem;
+}
+@keyframes floatUpDown {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.cs-card h3 { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 700; color: #fff; }
+.cs-card p { color: var(--muted); font-size: 0.88rem; }
+
+/* DISCLAIMER SECTION */
+.disclaimer-section { padding: 100px 0; }
+.disclaimer-card-big {
+  background: rgba(255,59,59,0.05);
+  border: 1px solid rgba(255,59,59,0.2);
+  border-radius: 24px;
+  padding: 3rem;
+  margin-top: 3rem;
+}
+.disclaimer-points-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.2rem;
+  margin-bottom: 2rem;
+}
+.disc-pt {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 14px;
+  padding: 1.2rem;
+  display: flex;
+  gap: 12px;
+}
+.disc-pt-icon { color: var(--red); font-size: 0.9rem; margin-top: 2px; flex-shrink: 0; }
+.disc-pt h4 { font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700; color: #fff; margin-bottom: 0.25rem; }
+.disc-pt p { color: var(--muted); font-size: 0.81rem; line-height: 1.55; }
+.disc-final {
+  background: rgba(255,59,59,0.1);
+  border: 1px solid rgba(255,59,59,0.25);
+  border-radius: 14px;
+  padding: 1.3rem 1.6rem;
+  color: #ffbbbb;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  text-align: center;
+  font-weight: 500;
+}
+.disc-final strong { color: var(--red); }
+
+/* DOWNLOAD PAGES */
+.dl-page {
+  display: none;
+  padding: 130px 0 100px;
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+}
+.dl-page.active { display: block; }
+#main-content.hidden-page { display: none; }
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  margin-bottom: 2.5rem;
+  transition: color 0.25s, transform 0.25s;
+  background: none;
+  border: none;
+}
+.back-btn:hover { color: var(--teal); transform: translateX(-4px); }
+.dl-header { margin-bottom: 3.5rem; }
+.dl-header h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2.2rem, 5vw, 3.5rem);
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  color: #fff;
+  margin-bottom: 0.8rem;
+}
+.dl-header p { color: var(--muted); font-size: 0.95rem; max-width: 540px; line-height: 1.7; }
+.dl-info-strip {
+  background: rgba(0,229,192,0.06);
+  border: 1px solid rgba(0,229,192,0.18);
+  border-radius: 12px;
+  padding: 1rem 1.4rem;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 2rem;
+  font-size: 0.85rem;
+  color: rgba(0,229,192,0.85);
+}
+.dl-info-strip i { font-size: 1rem; flex-shrink: 0; }
+.dl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2rem;
+}
+.dl-card {
+  border-radius: 22px;
+  min-height: 420px;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 2rem;
+  background-size: cover;
+  background-position: center;
+  transition: transform 0.35s cubic-bezier(0.16,1,0.3,1), box-shadow 0.35s;
+}
+.dl-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(3,4,10,0.95) 0%, rgba(3,4,10,0.3) 55%, transparent 100%);
+  z-index: 1;
+}
+.dl-card:hover { transform: scale(1.03); box-shadow: 0 28px 70px rgba(0,0,0,0.6); }
+.dl-info { position: relative; z-index: 2; }
+.dl-info h3 {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 0.4rem;
+}
+.dl-info p { color: rgba(255,255,255,0.6); font-size: 0.88rem; margin-bottom: 1.2rem; }
+.dl-btn {
+  display: inline-block;
+  background: var(--teal);
+  color: #03040a;
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 11px 26px;
+  border-radius: 100px;
+  text-decoration: none;
+  transition: box-shadow 0.3s, transform 0.2s;
+}
+.dl-btn:hover { box-shadow: 0 0 24px rgba(0,229,192,0.5); transform: scale(1.05); }
+.dl-btn.soon {
+  background: rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.45);
+  cursor: default;
+  pointer-events: none;
+}
+
+/* FOOTER */
+footer {
+  position: relative;
+  z-index: 2;
+  padding: 2.5rem 0;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+footer p { color: var(--muted); font-size: 0.85rem; }
+
+@keyframes riseUp {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: none; }
+}
+.tilt { transform-style: preserve-3d; will-change: transform; }
+</style>
+</head>
+<body>
+
+<!-- DISCLAIMER MODAL -->
+<div class="disclaimer-overlay" id="disclaimerOverlay">
+  <div class="disclaimer-box">
+    <div class="disclaimer-top">
+      <div class="d-icon"><i class="fas fa-exclamation-triangle"></i></div>
+      <h2>Important Disclaimer</h2>
+      <p>Please read the following carefully before entering. Your continued use of this site confirms your acceptance of these terms.</p>
+    </div>
+    <div class="disclaimer-scroll" id="disclaimerScroll">
+      <div class="d-point">
+        <div class="d-point-icon"><i class="fas fa-gavel"></i></div>
+        <div>
+          <h4>Copyright &amp; Intellectual Property</h4>
+          <p>The software available on this site is provided strictly for personal, educational, and testing purposes only. You are solely responsible for complying with the licensing terms of each software title.</p>
+        </div>
+      </div>
+      <div class="d-point">
+        <div class="d-point-icon"><i class="fas fa-user-shield"></i></div>
+        <div>
+          <h4>No Legal Liability</h4>
+          <p>Secure Market and its operators accept no responsibility for any legal, financial, or technical consequences arising from your use of any downloaded software. Use entirely at your own risk.</p>
+        </div>
+      </div>
+      <div class="d-point">
+        <div class="d-point-icon"><i class="fas fa-balance-scale"></i></div>
+        <div>
+          <h4>Jurisdiction Compliance</h4>
+          <p>It is your responsibility to ensure that downloading and using this software is legal in your country or region. Do not access this site from regions where such activity is prohibited.</p>
+        </div>
+      </div>
+      <div class="d-point">
+        <div class="d-point-icon"><i class="fas fa-user-check"></i></div>
+        <div>
+          <h4>Age Requirement</h4>
+          <p>You must be at least 18 years old to access and use this site. By proceeding, you confirm that you meet this age requirement.</p>
+        </div>
+      </div>
+      <div class="d-point">
+        <div class="d-point-icon"><i class="fas fa-book-open"></i></div>
+        <div>
+          <h4>Educational Use Only</h4>
+          <p>All content is offered for educational and evaluation purposes. Any commercial or production use is the sole responsibility of the user.</p>
+        </div>
+      </div>
+      <div class="d-final">
+        <strong>By entering this site</strong> you agree that you have read, understood, and accepted all terms above. Secure Market reserves the right to change or remove content at any time without notice.
+      </div>
+    </div>
+    <div class="disclaimer-footer">
+      <label class="d-check-label">
+        <input type="checkbox" id="disclaimerCheck" />
+        <span>I have read and fully understand the disclaimer above. I accept all terms and conditions and take full personal responsibility for my use of this site.</span>
+      </label>
+      <button class="d-enter-btn" id="enterBtn">I Understand - Enter Site</button>
+    </div>
+  </div>
+</div>
+
+<canvas id="bh-canvas"></canvas>
+
+<!-- HEADER -->
+<header id="site-header" class="layer">
+  <nav>
+    <a href="#" class="logo">
+      <div class="logo-icon"></div>
+      Secure<span>Market</span>
+    </a>
+  </nav>
+</header>
+
+<!-- MAIN CONTENT -->
+<main id="main-content" class="layer">
+
+  <!-- WARN BANNER -->
+  <div class="warn-banner">
+    <i class="fas fa-exclamation-circle"></i>
+    <span><strong>DISCLAIMER:</strong> All software is for personal educational use only. You accept full legal responsibility by downloading. Read our full disclaimer below.</span>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="badge">Zero Risk Downloads</div>
+      <h1>Download With <span class="hl">Confidence.</span></h1>
+      <p>Your trusted source for high quality, secure, and 100% clean digital assets. No risks. Just results.</p>
+      <div class="hero-btns">
+        <a href="#products" class="btn-primary">Browse Downloads</a>
+        <a href="#features" class="btn-ghost">Why Trust Us</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features" class="section">
+    <div class="container">
+      <div class="reveal">
+        <p class="section-label">Why Us</p>
+        <h2 class="section-title">Built on trust.</h2>
+        <p class="section-sub">Every single file is thoroughly verified before it ever reaches you.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feat-card reveal reveal-d1">
+          <div class="feat-icon"><i class="fas fa-shield-alt"></i></div>
+          <h3>100% Clean Files</h3>
+          <p>Every file is verified and confirmed fully clean. All downloads work perfectly without needing to change any system settings.</p>
+        </div>
+        <div class="feat-card reveal reveal-d2">
+          <div class="feat-icon"><i class="fas fa-check-double"></i></div>
+          <h3>Quality Guaranteed</h3>
+          <p>Our team tests and verifies every product to ensure it works exactly as described, straight out of the box. No surprises.</p>
+        </div>
+        <div class="feat-card reveal reveal-d3">
+          <div class="feat-icon"><i class="fas fa-bolt"></i></div>
+          <h3>Instant &amp; Easy</h3>
+          <p>Simple, straightforward installation. Follow the video tutorial and you will be up and running in minutes.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIDEO TUTORIAL -->
+  <section class="tutorial-section layer">
+    <div class="container">
+      <div class="reveal">
+        <p class="section-label">How It Works</p>
+        <h2 class="section-title">Video Tutorial.</h2>
+        <p class="section-sub">Follow the step-by-step guide below to install your software quickly and easily.</p>
+      </div>
+      <div class="tutorial-grid">
+        <div class="video-wrapper reveal reveal-d1">
+          <video controls preload="metadata">
+            <source src="T.mp4" type="video/mp4" />
+            Your browser does not support the video tag.
+          </video>
+        </div>
+        <div class="steps-list">
+          <div class="step-item reveal reveal-d1">
+            <div class="step-num">01</div>
+            <div class="step-text">
+              <h4>Download the File</h4>
+              <p>Click the download button on your chosen software card and save the file to your computer.</p>
+            </div>
+          </div>
+          <div class="step-item reveal reveal-d2">
+            <div class="step-num">02</div>
+            <div class="step-text">
+              <h4>Extract the Archive</h4>
+              <p>Right-click the downloaded zip or archive file and extract it to a folder of your choice.</p>
+            </div>
+          </div>
+          <div class="step-item reveal reveal-d3">
+            <div class="step-num">03</div>
+            <div class="step-text">
+              <h4>Run the Installer</h4>
+              <p>Open the extracted folder and double-click the installer file to begin the installation process.</p>
+            </div>
+          </div>
+          <div class="step-item reveal reveal-d4">
+            <div class="step-num">04</div>
+            <div class="step-text">
+              <h4>Launch and Enjoy</h4>
+              <p>Once installed, launch the software from your desktop or start menu and start creating.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section id="products" class="section products-section">
+    <div class="container">
+      <div class="reveal">
+        <p class="section-label">Products</p>
+        <h2 class="section-title">100% Clean Downloads.</h2>
+        <p class="section-sub">Hand picked and verified software available at zero cost.</p>
+      </div>
+      <div class="product-grid">
+        <div class="prod-card tilt reveal reveal-d1">
+          <div class="prod-img">
+            <img src="https://static0.makeuseofimages.com/wordpress/wp-content/uploads/2023/11/capcut-and-premiere-pro-logos-overlaid-on-background-of-video-editing-software.jpg" alt="Editing Software" />
+          </div>
+          <div class="prod-body">
+            <h3>Editing</h3>
+            <p>Adobe Premiere Pro, CapCut Pro and DaVinci Resolve</p>
+            <div class="prod-footer">
+              <span class="prod-price">Free</span>
+              <button class="prod-btn" data-target="editing">Download</button>
+            </div>
+          </div>
+        </div>
+        <div class="prod-card tilt reveal reveal-d2">
+          <div class="prod-img">
+            <img src="https://images.unsplash.com/photo-1626785774573-4b799315345d?q=80&w=2071&auto=format&fit=crop" alt="Adobe Software" />
+          </div>
+          <div class="prod-body">
+            <h3>Adobe</h3>
+            <p>After Effects and Photoshop</p>
+            <div class="prod-footer">
+              <span class="prod-price">Free</span>
+              <button class="prod-btn" data-target="adobe">Download</button>
+            </div>
+          </div>
+        </div>
+        <div class="cs-card reveal reveal-d3">
+          <div class="cs-icon"><i class="fas fa-box-open"></i></div>
+          <h3>New Drop Coming Soon</h3>
+          <p>Something amazing is being prepared.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FULL DISCLAIMER SECTION -->
+  <section class="disclaimer-section layer">
+    <div class="container">
+      <div class="reveal">
+        <p class="section-label" style="color:var(--red);">Legal Notice</p>
+        <h2 class="section-title">Full Disclaimer.</h2>
+        <p class="section-sub">Please read these terms carefully before downloading or using any software from this site.</p>
+      </div>
+      <div class="disclaimer-card-big reveal reveal-d1">
+        <div class="disclaimer-points-grid">
+          <div class="disc-pt">
+            <div class="disc-pt-icon"><i class="fas fa-gavel"></i></div>
+            <div>
+              <h4>Copyright</h4>
+              <p>Software is provided for personal and educational use only. Comply with each title's licensing terms. We do not own these products.</p>
+            </div>
+          </div>
+          <div class="disc-pt">
+            <div class="disc-pt-icon"><i class="fas fa-user-shield"></i></div>
+            <div>
+              <h4>No Liability</h4>
+              <p>Secure Market accepts no responsibility for any legal, financial, or technical consequences from use of downloaded software.</p>
+            </div>
+          </div>
+          <div class="disc-pt">
+            <div class="disc-pt-icon"><i class="fas fa-balance-scale"></i></div>
+            <div>
+              <h4>Jurisdiction</h4>
+              <p>Ensure downloading and using this software is legal in your region before proceeding.</p>
+            </div>
+          </div>
+          <div class="disc-pt">
+            <div class="disc-pt-icon"><i class="fas fa-user-check"></i></div>
+            <div>
+              <h4>Age Requirement</h4>
+              <p>You must be at least 18 years old to access and use this website and its content.</p>
+            </div>
+          </div>
+          <div class="disc-pt">
+            <div class="disc-pt-icon"><i class="fas fa-book-open"></i></div>
+            <div>
+              <h4>Educational Use</h4>
+              <p>All content is for evaluation and educational purposes only. Commercial use is entirely the user's responsibility.</p>
+            </div>
+          </div>
+          <div class="disc-pt">
+            <div class="disc-pt-icon"><i class="fas fa-edit"></i></div>
+            <div>
+              <h4>Changes</h4>
+              <p>Secure Market reserves the right to change, remove, or update any content on this site at any time without prior notice.</p>
+            </div>
+          </div>
+        </div>
+        <div class="disc-final">
+          <strong>By downloading from this site you confirm</strong> that you have read, understood, and agreed to all terms above. You take full personal legal responsibility for your use of any software obtained through this platform.
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ADOBE DOWNLOAD PAGE -->
+<section id="adobe-page" class="dl-page layer">
+  <div class="container">
+    <button class="back-btn" data-back="true"><i class="fas fa-arrow-left"></i> Back to All Downloads</button>
+    <div class="dl-header">
+      <p class="section-label">Adobe Suite</p>
+      <h2>Adobe Downloads</h2>
+      <p>After Effects and Photoshop. All files are fully clean and work straight out of the box with no changes needed to your system.</p>
+    </div>
+    <div class="dl-info-strip">
+      <i class="fas fa-circle-check"></i>
+      All files are 100% clean and work perfectly. Simply download, extract, and install. No system changes required.
+    </div>
+    <div class="dl-grid">
+      <div class="dl-card" style="background-image:url('https://i.pinimg.com/originals/a8/07/99/a8079928e6223bebcb55490de7e2f3d5.png')">
+        <div class="dl-info">
+          <h3>After Effects</h3>
+          <p>Professional motion graphics and visual effects</p>
+          <a href="https://gofile.io/d/wVSXGK" target="_blank" rel="noopener noreferrer" class="dl-btn">Download</a>
+        </div>
+      </div>
+      <div class="dl-card" style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Adobe_Photoshop_CC_icon.svg/1280px-Adobe_Photoshop_CC_icon.svg.png')">
+        <div class="dl-info">
+          <h3>Photoshop</h3>
+          <p>Industry standard photo editing</p>
+          <a href="https://gofile.io/d/89119ff3-c934-4167-b4b8-a1bcab1b8a2c" target="_blank" rel="noopener noreferrer" class="dl-btn">Download</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EDITING DOWNLOAD PAGE -->
+<section id="editing-page" class="dl-page layer">
+  <div class="container">
+    <button class="back-btn" data-back="true"><i class="fas fa-arrow-left"></i> Back to All Downloads</button>
+    <div class="dl-header">
+      <p class="section-label">Editing Suite</p>
+      <h2>Editing Downloads</h2>
+      <p>Premiere Pro, CapCut Pro and DaVinci Resolve. All files are fully clean and work straight out of the box.</p>
+    </div>
+    <div class="dl-info-strip">
+      <i class="fas fa-circle-check"></i>
+      All files are 100% clean and work perfectly. Simply download, extract, and install. No system changes required.
+    </div>
+    <div class="dl-grid">
+      <div class="dl-card" style="background-image:url('https://images.g2crowd.com/uploads/product/image/social_landscape/social_landscape_7777b3dffcf633e3b8b328a0f135c7c5/adobe-premiere-pro.png')">
+        <div class="dl-info">
+          <h3>Premiere Pro</h3>
+          <p>Professional video editing</p>
+          <a href="https://gofile.io/d/c00f542b-fbf7-426c-b3ea-fef853b21711" target="_blank" rel="noopener noreferrer" class="dl-btn">Download</a>
+        </div>
+      </div>
+      <div class="dl-card" style="background-image:url('https://images-eds-ssl.xboxlive.com/image?url=4rt9.lXDC4H_93laV1_eHM0OYfiFeMI2p9MWie0CvL99U4GA1gf6_kayTt_kBblFwHwo8BW8JXlqfnYxKPmmBaQDG.nPeYqpMXSUQbV6ZbAWdSla4KL.G_RXQdp0N6FbHSCaQy1ANwpeQhVXgRmWVSptbCamfPkx1R7Q1RX4t2o-&format=source')">
+        <div class="dl-info">
+          <h3>CapCut Pro</h3>
+          <p>Coming soon</p>
+          <a href="#" class="dl-btn soon">Coming Soon</a>
+        </div>
+      </div>
+      <div class="dl-card" style="background-image:url('https://upload.wikimedia.org/wikipedia/commons/4/4d/DaVinci_Resolve_Studio.png')">
+        <div class="dl-info">
+          <h3>DaVinci Resolve</h3>
+          <p>Color grading and post production</p>
+          <a href="https://www.movavi.com/" target="_blank" rel="noopener noreferrer" class="dl-btn">Download</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="layer">
+  <div class="container">
+    <p>2026 Secure Market. All Rights Reserved. For educational use only. Download responsibly.</p>
+  </div>
+</footer>
+
+<script>
+/* =========== DISCLAIMER MODAL =========== */
+const overlay = document.getElementById('disclaimerOverlay');
+const check   = document.getElementById('disclaimerCheck');
+const enterBtn = document.getElementById('enterBtn');
+
+check.addEventListener('change', () => {
+  enterBtn.classList.toggle('ready', check.checked);
+});
+enterBtn.addEventListener('click', () => {
+  if (!check.checked) return;
+  overlay.style.opacity = '0';
+  overlay.style.transition = 'opacity 0.5s';
+  setTimeout(() => overlay.style.display = 'none', 500);
+});
+
+/* =========== BLACK HOLE CANVAS =========== */
+const canvas = document.getElementById('bh-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, cx, cy, t = 0;
+const stars = [];
+const accretionParticles = [];
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+  cx = W * 0.5;
+  cy = H * 0.42;
+}
+resize();
+window.addEventListener('resize', resize);
+
+for (let i = 0; i < 380; i++) {
+  stars.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.4, a: Math.random(), tw: Math.random() * Math.PI * 2, ts: 0.003 + Math.random() * 0.008 });
+}
+for (let i = 0; i < 700; i++) {
+  const angle = Math.random() * Math.PI * 2;
+  const inner = 68, outer = 210;
+  const dist = inner + Math.pow(Math.random(), 0.55) * (outer - inner);
+  const speed = (0.0006 + Math.random() * 0.001) * (inner / dist);
+  accretionParticles.push({ angle, dist, speed, r: 0.4 + Math.random() * 1.5, hot: Math.random(), alpha: 0.15 + Math.random() * 0.85, side: Math.random() > 0.5 ? 1 : -1 });
+}
+
+function particleColor(hot) {
+  if (hot > 0.75) return `rgba(255,255,${Math.floor(180 + hot * 75)},`;
+  if (hot > 0.45) return `rgba(255,${Math.floor(130 + hot * 120)},80,`;
+  return `rgba(255,${Math.floor(80 + hot * 100)},40,`;
+}
+
+function drawFrame() {
+  t += 0.012;
+  ctx.clearRect(0, 0, W, H);
+  const spaceBg = ctx.createRadialGradient(cx, cy, 60, cx, cy, Math.max(W, H));
+  spaceBg.addColorStop(0, 'rgba(3,4,10,0)');
+  spaceBg.addColorStop(0.4, 'rgba(2,3,8,0.6)');
+  spaceBg.addColorStop(1, 'rgba(0,0,0,1)');
+  ctx.fillStyle = spaceBg;
+  ctx.fillRect(0, 0, W, H);
+  for (const s of stars) {
+    s.tw += s.ts;
+    const alpha = s.a * (0.5 + 0.5 * Math.sin(s.tw));
+    ctx.beginPath();
+    ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+    ctx.fill();
+  }
+  for (let ring = 0; ring < 5; ring++) {
+    const rr = 52 + ring * 14;
+    const alpha = 0.07 - ring * 0.012;
+    const grd = ctx.createRadialGradient(cx, cy, rr - 6, cx, cy, rr + 14);
+    grd.addColorStop(0, `rgba(255,255,255,${alpha})`);
+    grd.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.beginPath();
+    ctx.arc(cx, cy, rr + 10, 0, Math.PI * 2);
+    ctx.fillStyle = grd;
+    ctx.fill();
+  }
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(1, 0.28);
+  for (const p of accretionParticles) {
+    p.angle += p.speed;
+    const sinA = Math.sin(p.angle);
+    if (sinA > 0) continue;
+    const x = Math.cos(p.angle) * p.dist;
+    const y = sinA * p.dist;
+    const col = particleColor(p.hot);
+    const brightness = 0.5 + 0.5 * (1 - (p.dist - 68) / 142);
+    ctx.beginPath();
+    ctx.arc(x, y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = col + (p.alpha * brightness * 0.6) + ')';
+    ctx.fill();
+  }
+  ctx.restore();
+  const ehR = 48;
+  const ehGrd = ctx.createRadialGradient(cx - 8, cy - 8, 0, cx, cy, ehR + 20);
+  ehGrd.addColorStop(0, 'rgba(0,0,0,1)');
+  ehGrd.addColorStop(0.7, 'rgba(0,0,0,1)');
+  ehGrd.addColorStop(0.88, 'rgba(8,6,20,0.95)');
+  ehGrd.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.beginPath();
+  ctx.arc(cx, cy, ehR + 20, 0, Math.PI * 2);
+  ctx.fillStyle = ehGrd;
+  ctx.fill();
+  const psGrd = ctx.createRadialGradient(cx, cy, ehR - 2, cx, cy, ehR + 22);
+  psGrd.addColorStop(0, 'rgba(255,120,30,0)');
+  psGrd.addColorStop(0.4, 'rgba(255,140,40,0.35)');
+  psGrd.addColorStop(0.7, 'rgba(255,180,60,0.18)');
+  psGrd.addColorStop(1, 'rgba(255,100,20,0)');
+  ctx.beginPath();
+  ctx.arc(cx, cy, ehR + 22, 0, Math.PI * 2);
+  ctx.fillStyle = psGrd;
+  ctx.fill();
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(1, 0.28);
+  for (const p of accretionParticles) {
+    const sinA = Math.sin(p.angle);
+    if (sinA < 0) continue;
+    const x = Math.cos(p.angle) * p.dist;
+    const y = sinA * p.dist;
+    const col = particleColor(p.hot);
+    const brightness = 0.6 + 0.4 * (1 - (p.dist - 68) / 142);
+    ctx.beginPath();
+    ctx.arc(x, y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = col + (p.alpha * brightness) + ')';
+    ctx.fill();
+  }
+  ctx.restore();
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(1, 0.28);
+  const diskGrd = ctx.createRadialGradient(0, 0, 40, 0, 0, 230);
+  diskGrd.addColorStop(0, 'rgba(255,120,30,0)');
+  diskGrd.addColorStop(0.35, 'rgba(255,160,40,0.12)');
+  diskGrd.addColorStop(0.7, 'rgba(255,80,10,0.06)');
+  diskGrd.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.beginPath();
+  ctx.arc(0, 0, 230, 0, Math.PI * 2);
+  ctx.fillStyle = diskGrd;
+  ctx.fill();
+  ctx.restore();
+  const jetGrd = ctx.createLinearGradient(cx, cy - ehR, cx, cy - 340);
+  jetGrd.addColorStop(0, 'rgba(100,200,255,0.22)');
+  jetGrd.addColorStop(0.5, 'rgba(60,160,255,0.08)');
+  jetGrd.addColorStop(1, 'rgba(0,80,255,0)');
+  ctx.save();
+  ctx.globalAlpha = 0.7;
+  ctx.beginPath();
+  ctx.moveTo(cx - 6, cy - ehR);
+  ctx.bezierCurveTo(cx - 18, cy - 160, cx + 12, cy - 220, cx, cy - 340);
+  ctx.bezierCurveTo(cx - 12, cy - 220, cx + 18, cy - 160, cx + 6, cy - ehR);
+  ctx.fillStyle = jetGrd;
+  ctx.fill();
+  ctx.restore();
+  requestAnimationFrame(drawFrame);
+}
+drawFrame();
+
+/* =========== PAGE NAVIGATION =========== */
+const mainContent = document.getElementById('main-content');
+const pages = {
+  adobe: document.getElementById('adobe-page'),
+  editing: document.getElementById('editing-page')
+};
+function showPage(id) {
+  mainContent.classList.add('hidden-page');
+  Object.values(pages).forEach(p => p.classList.remove('active'));
+  pages[id].classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function showMain() {
+  Object.values(pages).forEach(p => p.classList.remove('active'));
+  mainContent.classList.remove('hidden-page');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+document.querySelectorAll('[data-target]').forEach(btn => {
+  btn.addEventListener('click', () => showPage(btn.dataset.target));
+});
+document.querySelectorAll('[data-back]').forEach(btn => {
+  btn.addEventListener('click', () => showMain());
+});
+
+/* =========== SCROLL REVEAL =========== */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+/* =========== HEADER SCROLL =========== */
+const header = document.getElementById('site-header');
+window.addEventListener('scroll', () => {
+  header.classList.toggle('scrolled', window.scrollY > 40);
+});
+
+/* =========== 3D TILT =========== */
+document.querySelectorAll('.tilt').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width - 0.5) * 14;
+    const y = ((e.clientY - r.top) / r.height - 0.5) * -14;
+    card.style.transform = `perspective(900px) rotateX(${y}deg) rotateY(${x}deg) scale(1.02)`;
+  });
+  card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+});
+</script>
+</body>
+</html>
